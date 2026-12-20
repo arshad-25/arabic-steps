@@ -1,92 +1,49 @@
-ARABIC STEPS · AYAATH QHLC
-==========================
+AYAATH ARABIC STEPS · DIRECT CLASS JOIN
+=====================================
+Requires the V3 database migration UPGRADE_V3.sql to have succeeded and the
+existing V3 app. This update keeps the gold branding and config.js.
 
-What is included
-- Six Arabic lessons with Malayalam explanations and 18 quiz questions.
-- Course dashboard, resume, per-lesson best scores and review.
-- Local progress saved automatically in the browser.
-- Optional import of the first sample's present-prefix progress on the same
-  browser and site origin, when the old local storage is still available.
-- Installable PWA files and offline caching for the lessons.
-- Optional Supabase email accounts, password reset, cloud progress,
-  class codes, student group views and a teacher dashboard.
+1. Open DIRECT_JOIN.sql in Notepad. Copy all and run it in a NEW query in
+   your existing Supabase SQL Editor. A success message with no rows is normal.
+   Existing pending requests are converted into memberships.
 
-1. TRY THE DEMO ON GITHUB PAGES
--------------------------------
-Extract the ZIP. Open the arabic-steps-v2 folder and upload ALL files inside
-it to the ROOT of your GitHub repository. Do not upload the ZIP itself.
-The app files are all in one folder for easy selection.
+2. In GitHub upload app.js, sw.js and ayaath-gold.svg from this folder to the
+   ROOT of your existing repository. Replace the matching files and commit
+   together. Do not upload DIRECT_JOIN.sql or change config.js.
+   Keep the other app files, including the gold update files.
 
-If updating your existing arabic-steps repository, replace files with the
-same names. The old icons/ and fonts/ folders can remain; the new app does
-not use them. Commit the changes. GitHub Pages should redeploy if it is
-already enabled for main / (root). Open your existing Pages URL.
+3. Open the app online, refresh, then close and reopen the installed app.
+   The new My Class screen has a Join class button.
 
-The app starts in local demo mode. The Groups and Teacher pages show
-fictional example students. Each device has its own local progress.
-Real accounts and shared groups need the optional setup below.
+ACCOUNTS
+--------
+Everyone uses Account > Create account or Sign in with email and password.
+Confirm the email if required. There is one login screen.
 
-Local testing with Python:
-  cd arabic-steps-v2
-  python3 -m http.server 8000
-Open http://localhost:8000. Installation needs HTTPS or localhost.
+An admin account is set once in Supabase SQL Editor. First register your
+own account in the app. In a NEW SQL query replace YOUR_EMAIL below with
+the email of your own registered account, then run:
 
-2. ENABLE REAL ACCOUNTS AND GROUPS
-----------------------------------
-1. Create a Supabase project at https://supabase.com.
-2. In the Supabase SQL Editor run SETUP.sql once in a new project.
-   It creates tables, access policies and class functions.
-3. Open Project Settings > API Keys. Copy the project URL and publishable
-   key (or legacy anon key) into config.js:
-     const CONFIG = {
-       supabaseUrl: "https://YOUR-PROJECT.supabase.co",
-       supabaseKey: "YOUR-PUBLISHABLE-KEY"
-     };
-   Never put a secret key, service_role key or database password in this file.
-4. In Authentication > URL Configuration, set Site URL to the app's HTTPS
-   URL, for example https://arshad-25.github.io/arabic-steps/ .
-   Add this exact URL to Redirect URLs for confirmation and recovery links.
-   Enable the Email provider. Configure suitable SMTP for production email.
-5. Upload the changed config.js and sw.js. Change the cache version at the
-   top of sw.js (for example ":1" to ":2") whenever app files change so
-   installed devices receive updated assets. Commit and allow Pages to deploy.
-6. Sign in under Account. Set a display name. One user opens Teacher and
-   creates a class. Share its code with students. Students sign in, open
-   Groups and join. Students can opt in to sharing completion counts under
-   Account. Class creators can see completion counts for their members.
-7. Sign in from two separate accounts/devices and test joining, progress,
-   privacy and password reset. Use Sync progress if a connection failed.
-   Guest progress can be imported explicitly from Account after sign-in.
+do $$
+declare v_id uuid;
+begin
+  select id into v_id from auth.users where lower(email)=lower('YOUR_EMAIL');
+  if v_id is null then raise exception 'Account not found'; end if;
+  insert into public.arabic_roles(user_id,role) values(v_id,'admin')
+  on conflict(user_id) do update set role='admin';
+end $$;
 
-3. IMPORTANT LIMITATIONS
-------------------------
-This is a functional pilot, with six example lessons. It has not been
-connected to your Supabase project or deployed for you. Cloud features
-require configuration and testing on your project. Email delivery depends
-on your Supabase email settings and limits. Offline lessons work after a
-successful initial cache; cloud sync needs internet. Device speech depends
-on installed Arabic voices.
+Refresh the app while signed in with that account. Admin appears.
+Do not run this for a student account.
 
-Progress is self-reported and intended for learning practice. It is not a
-secure examination system. Any signed-in user can create a class. A join
-code grants membership, so share it privately. Before a public launch,
-review security, rate limits, backups, privacy/consent and account deletion.
-If children will use it, establish appropriate guardian consent and data
-handling. Avoid collecting unnecessary personal information.
+A teacher registers in the app. The admin opens Admin, finds the teacher
+by email and selects Approve teacher. The teacher refreshes or signs in
+again to see Teacher. The teacher creates a uniquely named class and shares
+its name with students. Students enter it in My Class and tap Join class.
 
-4. ADDING CONTENT
------------------
-Edit lessons.js. Each lesson has an id, title, Arabic title, Malayalam
-description, cards and quiz questions. Quiz entries contain the Arabic
-prompt (or empty string), Malayalam question, options and zero-based
-correct option index. Keep lesson IDs stable to preserve progress.
-For new lesson IDs, update the lesson_id check constraint in SETUP.sql
-and migrate the existing database constraint before using cloud sync.
-Review Arabic vowel marks and Malayalam translations with a teacher.
-
-5. UPDATES
-----------
-Bump the cache version in sw.js on every release. Upload changed files
-together. On phones, reopen online to receive the update. If an older
-version persists, close all app windows and reopen. Test offline only
-after opening online and allowing the service worker to finish caching.
+PRIVACY
+-------
+Anyone with a signed-in account who knows or guesses a class name can join.
+Student completion counts are shared with classmates only if opted in under
+Account. Teachers can view their class members' completion counts.
+Test with separate admin, teacher and student accounts before inviting a class.

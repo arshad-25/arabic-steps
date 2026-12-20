@@ -96,16 +96,15 @@ function progressView(){return `<div class="eyebrow">Personal learning</div><h1>
  <div class="panel"><h2>Lesson history</h2>${LESSONS.map(l=>{const r=record(l.id);return `<div class="member"><div class="row"><strong>${l.title}</strong><span class="badge ${r.complete?"":"gold"}">${r.complete?"Completed":r.updatedAt?"In progress":"Not started"}</span></div><div class="row"><span class="small muted">${r.complete?"Best quiz score "+r.best+"/"+l.quiz.length:""}</span><button class="linkbtn" data-action="open" data-id="${l.id}">${r.complete?"Review":"Open"} →</button></div></div>`;}).join("")}</div>`;}
 function groupView(teacher){
  const title=teacher?"Teacher Dashboard":"My Class";
- if(!Cloud.user)return `<div class="eyebrow">Classroom</div><h1>${title}</h1><div class="panel"><p>Sign in to request a class and see shared class progress.</p><button class="primary" data-action="nav" data-id="account">Go to account</button></div>`;
- const list=groups.filter(g=>teacher?g.manage:g.status==="member"||g.status==="pending");
+ if(!Cloud.user)return `<div class="eyebrow">Classroom</div><h1>${title}</h1><div class="panel"><p>Sign in to join a class.</p><button class="primary" data-action="nav" data-id="account">Go to account</button></div>`;
+ const list=groups.filter(g=>teacher?g.manage:g.status==="member");
  return `<div class="eyebrow">Classroom</div><h1>${title}</h1>
- <p class="muted">${teacher?"Create classes and approve student requests.":"Enter the class name given by your teacher."}</p>
+ <p class="muted">${teacher?"Create classes and view student progress.":"Enter the class name from your teacher to join immediately."}</p>
  <div class="grid">
- ${teacher?`<form class="panel" data-form="create-group"><h3>Create a class</h3><label class="field">Class name<input name="name" required maxlength="80" placeholder="Arabic Batch 1"></label><p class="small muted">Choose a unique name students can type.</p><button class="primary">Create class</button></form>`:
- `<form class="panel" data-form="join-group"><h3>Request to join</h3><label class="field">Class name<input name="name" required maxlength="80" placeholder="Arabic Batch 1"></label><button class="primary">Send request</button></form>`}
- <div class="panel"><h3>${teacher?"Classes you manage":"Your classes"}</h3>${groupLoading?"<p>Loading…</p>":list.length?list.map(g=>g.status==="pending"?`<div class="member">${esc(g.name)} <span class="badge gold">Awaiting approval</span></div>`:`<button class="answer" data-action="group-open" data-id="${esc(g.id)}">${esc(g.name)} →</button>`).join(""):"<p class='muted small'>No classes yet.</p>"}</div></div>
- ${dashboard&&list.some(g=>g.id===selectedGroup&&g.status!=="pending")?`<section class="panel"><div class="row"><h2>${esc(dashboard.name)}</h2><button class="outline" data-action="group-refresh">Refresh</button></div>
- ${teacher&&dashboard.manage?`<h3>Join requests</h3>${dashboard.pending.length?dashboard.pending.map(p=>`<div class="member"><strong>${esc(p.name)}</strong><div class="small muted">${esc(p.email||"")}</div><div class="actions"><button class="secondary" data-action="decide" data-id="${esc(p.id)}" data-approve="true">Approve</button><button class="outline" data-action="decide" data-id="${esc(p.id)}" data-approve="false">Decline</button></div></div>`).join(""):"<p class='muted small'>No pending requests.</p>"}<div class="divider"></div>`:""}
+ ${teacher?`<form class="panel" data-form="create-group"><h3>Create a class</h3><label class="field">Class name<input name="name" required maxlength="80" placeholder="Quranic Arabic Batch 1"></label><p class="small muted">Choose a unique name and share it with your students.</p><button class="primary">Create class</button></form>`:
+ `<form class="panel" data-form="join-group"><h3>Join a class</h3><label class="field">Class name<input name="name" required maxlength="80" placeholder="Quranic Arabic Batch 1"></label><button class="primary">Join class</button></form>`}
+ <div class="panel"><h3>${teacher?"Classes you manage":"Your classes"}</h3>${groupLoading?"<p>Loading…</p>":list.length?list.map(g=>`<button class="answer" data-action="group-open" data-id="${esc(g.id)}">${esc(g.name)} →</button>`).join(""):"<p class='muted small'>No classes yet.</p>"}</div></div>
+ ${dashboard&&list.some(g=>g.id===selectedGroup)?`<section class="panel"><div class="row"><h2>${esc(dashboard.name)}</h2><button class="outline" data-action="group-refresh">Refresh</button></div>
  <h3>Class progress</h3>${(dashboard.members||[]).map(m=>member(m.name,m.completed)).join("")||"<p>No shared progress yet.</p>"}</section>`:""}
  <p class="small muted">Students choose whether classmates can see their completion count. Teachers can see their class members’ counts.</p>`;
 }
@@ -193,9 +192,6 @@ document.addEventListener("click",async e=>{
  if(a==="set-role"&&role==="admin"){
   try{await Cloud.rpc("arabic_set_teacher",{p_user:id,p_teacher:b.dataset.teacher==="true"});await loadAdmin();notice("Role updated.");}catch(e){notice(e.message,true)}return;
  }
- if(a==="decide"){
-  try{await Cloud.rpc("arabic_decide_request",{p_group:selectedGroup,p_user:id,p_approve:b.dataset.approve==="true"});await openGroup(selectedGroup);notice("Request updated.");}catch(e){notice(e.message,true)}return;
- }
  if(a==="group-open"){await openGroup(id);return;}
  if(a==="group-refresh"){await openGroup(selectedGroup);return;}
  if(a==="logout"){
@@ -249,8 +245,8 @@ document.addEventListener("submit",async e=>{
    const name=String(data.get("name")).trim();if(!name)throw new Error("Enter a class name.");
    const id=await Cloud.rpc("arabic_create_group",{p_name:name});await loadGroups();await openGroup(id);notice("Class created.");
   }else if(type==="join-group"){
-   const status=await Cloud.rpc("arabic_request_class",{p_name:String(data.get("name")).trim()});
-   await loadGroups();notice(status==="member"?"You are already in this class.":"Request sent. Your teacher can approve it.");
+   const id=await Cloud.rpc("arabic_request_class",{p_name:String(data.get("name")).trim()});
+   await loadGroups();await openGroup(id);notice("You have joined the class.");
   }
  }catch(err){notice(err.message,true)}
  finally{buttons.forEach(b=>b.disabled=false)}
