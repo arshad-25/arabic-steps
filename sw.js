@@ -1,23 +1,17 @@
-const CACHE = "arabic-steps-v1";
-const FILES = [
-  "./index.html", "./manifest.webmanifest",
-  "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-180.png",
-  "./fonts/NotoNaskhArabic-Regular.ttf", "./fonts/NotoNaskhArabic-Bold.ttf",
-  "./fonts/NotoSansMalayalam-Regular.ttf", "./fonts/NotoSansMalayalam-Bold.ttf"
-];
-self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
-});
-self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys
-    .filter(key => key.startsWith("arabic-steps-") && key !== CACHE)
-    .map(key => caches.delete(key)))).then(() => self.clients.claim()));
-});
-self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET" || new URL(event.request.url).origin !== self.location.origin) return;
-  if (event.request.mode === "navigate") {
-    event.respondWith(fetch(event.request).catch(() => caches.match("./index.html")));
-    return;
-  }
-  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request)));
+const PREFIX="arabic-steps-v2:"+self.registration.scope;
+const CACHE=PREFIX+":1";
+const FILES=["./index.html","./styles.css","./config.js","./lessons.js","./cloud.js","./app.js",
+ "./manifest.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png",
+ "./NotoNaskhArabic-Regular.ttf","./NotoNaskhArabic-Bold.ttf",
+ "./NotoSansMalayalam-Regular.ttf","./NotoSansMalayalam-Bold.ttf"];
+self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX+":")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener("fetch",e=>{
+ const u=new URL(e.request.url);
+ if(e.request.method!=="GET"||u.origin!==self.location.origin||!u.href.startsWith(self.registration.scope))return;
+ if(e.request.mode==="navigate"){
+  e.respondWith(fetch(e.request).catch(()=>caches.open(CACHE).then(c=>c.match("./index.html"))));return;
+ }
+ const known=FILES.some(f=>new URL(f,self.registration.scope).href===u.href);
+ if(known)e.respondWith(caches.open(CACHE).then(c=>c.match(e.request).then(hit=>hit||fetch(e.request))));
 });

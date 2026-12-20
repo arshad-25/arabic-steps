@@ -1,132 +1,31 @@
 <!doctype html>
-<html lang="ml">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#eef2eb">
-<title>Arabic Steps · Lesson 1</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#183d35">
+<title>Arabic Steps · Ayaath Learning</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icons/icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<style>
-@font-face{font-family:"Noto Naskh Arabic";src:url("./fonts/NotoNaskhArabic-Regular.ttf");font-weight:400;font-display:swap}
-@font-face{font-family:"Noto Naskh Arabic";src:url("./fonts/NotoNaskhArabic-Bold.ttf");font-weight:700;font-display:swap}
-@font-face{font-family:"Noto Sans Malayalam";src:url("./fonts/NotoSansMalayalam-Regular.ttf");font-weight:400;font-display:swap}
-@font-face{font-family:"Noto Sans Malayalam";src:url("./fonts/NotoSansMalayalam-Bold.ttf");font-weight:700;font-display:swap}
-body{font-family:"Noto Sans Malayalam",system-ui,sans-serif}
-.pwa-bar{background:#e0e9de;border:1px solid #cbd8cc;border-radius:14px;padding:10px 12px;margin-bottom:16px;font-size:13px}
-
-*{box-sizing:border-box}body{margin:0;background:#eef2eb;color:#202720;font-family:system-ui,"Noto Sans Malayalam",sans-serif;line-height:1.65}main{max-width:540px;margin:auto;padding:22px 16px 40px}header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}.brand{font-weight:800;letter-spacing:.02em;color:#28483d;font-size:20px}.tag{font-size:12px;color:#516459}.progress{background:#d6dfd5;height:9px;border-radius:20px;overflow:hidden}.fill{height:100%;background:#426e56;border-radius:20px;transition:width .25s}.progress-label{display:flex;justify-content:space-between;font-size:12px;color:#516459;margin:5px 0 18px}.card{background:#fffef9;border:1px solid #d5ded2;border-radius:24px;padding:22px 18px;box-shadow:0 5px 18px #2435280b;margin-bottom:16px}.eyebrow{font-size:12px;font-weight:700;color:#536659}.arabic{font-family:"Noto Naskh Arabic","Amiri","Geeza Pro","Traditional Arabic",serif;direction:rtl;unicode-bidi:isolate;line-height:1.7}.title{font-size:25px;font-weight:700;color:#784554}.word{font-size:clamp(64px,18vw,100px);font-weight:700;min-height:148px;display:block;text-align:center;line-height:1.7}.prefix{transition:color .2s}.meaning{font-size:20px;font-weight:650;text-align:center;min-height:38px}.choices{display:flex;direction:rtl;justify-content:center;gap:10px;margin:18px 0}.choice{font-family:"Noto Naskh Arabic","Amiri","Geeza Pro",serif;font-size:29px;min-width:52px;min-height:52px;border:1.5px solid #d4dcd2;border-radius:14px;background:#fff;color:#29332d;cursor:pointer}.choice[aria-pressed=true]{border:2px solid var(--accent);background:var(--tint);color:var(--accent);box-shadow:0 2px 0 var(--accent)}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #587ec5;outline-offset:3px}.listen{border:1px solid #cbd8cc;border-radius:30px;background:transparent;padding:8px 17px;color:#315b43;font-size:14px}.center{text-align:center}.hint{font-size:13px;color:#59675c;margin:10px 0 0}.divider{border:0;border-top:1px solid #dce2d9;margin:18px 0}.primary{background:#315b43;color:white;border:0;border-radius:14px;padding:12px 18px;width:100%;font-weight:700}.secondary{background:transparent;border:1px solid #b9c8ba;color:#315b43;border-radius:14px;padding:10px 14px}.question{font-size:19px;font-weight:700;margin:10px 0}.answer{display:block;width:100%;text-align:start;padding:12px;border:1px solid #d4dcd2;border-radius:13px;background:white;margin:8px 0;color:#263128}.answer.correct{background:#e1f3df;border-color:#407d42}.answer.wrong{background:#fce5e3;border-color:#b65149}.feedback{min-height:28px;font-size:14px;margin:10px 0}.small{font-size:13px;color:#59675c}.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.hide{display:none!important}.reset{background:none;border:0;color:#58685d;text-decoration:underline;font-size:13px}.quizword{font-size:44px;text-align:center}.result{font-size:23px;font-weight:700}.footer{text-align:center;margin-top:18px}
-body{font-family:"Noto Sans Malayalam",system-ui,sans-serif}
-</style>
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./config.js"></script>
+<script defer src="./lessons.js"></script>
+<script defer src="./cloud.js"></script>
+<script defer src="./app.js"></script>
 </head>
 <body>
-<main>
-<header><div class="brand">Arabic Steps</div><span class="tag">പാഠം 01</span></header>
-<div class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div></div>
-<div class="progress-label"><span>പഠന പുരോഗതി</span><span id="percent">0%</span></div>
-<div class="pwa-bar">
-<div class="row"><span id="connection">Online</span><button class="secondary" id="install">Install app</button></div>
-<p id="installHelp" class="hint hide">iPhone: Safari → Share → Add to Home Screen. Android: browser menu → Install app or Add to Home screen.</p>
+<div class="shell">
+<aside class="sidebar">
+ <div class="brand"><span class="logo" lang="ar">ع</span><div><strong>Arabic Steps</strong><small>Ayaath QHLC</small></div></div>
+ <nav id="nav" aria-label="Main navigation"></nav>
+ <div class="side-note">Qur’anic Arabic<br><small>Malayalam learning course</small></div>
+</aside>
+<div class="workspace">
+<header class="top"><span id="top-label">Learning dashboard</span><button id="install" class="outline" data-action="install">Install app</button></header>
+<div id="notice" role="status" class="notice" hidden></div>
+<main id="main" tabindex="-1"></main>
 </div>
-<section class="card" id="learn">
-<div class="row"><span class="eyebrow">ആദ്യ അക്ഷരത്തിന്റെ മാറ്റം</span><span class="arabic title" lang="ar">حُرُوفُ الْمُضَارَعَةِ</span></div>
-<div id="word" class="arabic word" lang="ar" aria-live="polite"></div>
-<div id="meaning" class="meaning" aria-live="polite"></div>
-<div class="choices" id="choices" aria-label="Arabic prefixes"></div>
-<div class="center"><button class="listen" id="listen">🔊 കേൾക്കാം</button><p class="hint">അക്ഷരങ്ങളിൽ തൊട്ട് വാക്കും അർത്ഥവും ശ്രദ്ധിക്കുക.</p></div>
-<hr class="divider">
-<div class="row"><span id="explore" class="small"></span><button class="secondary" id="start">ക്വിസ് തുടങ്ങാം →</button></div>
-</section>
-<section class="card hide" id="quiz">
-<div class="row"><span class="eyebrow">പരിശീലനം</span><span class="small" id="qcount"></span></div>
-<div id="question" class="question"></div>
-<div id="quizword" class="arabic quizword" lang="ar"></div>
-<div id="answers"></div>
-<div id="feedback" class="feedback" role="status"></div>
-<button class="primary hide" id="next">അടുത്തത് →</button>
-</section>
-<section class="card hide center" id="result">
-<div class="result">പാഠം പൂർത്തിയായി!</div>
-<p id="score"></p>
-<button class="primary" id="again">വീണ്ടും പരിശീലിക്കാം</button>
-</section>
-<div class="footer"><button class="reset" id="reset">പുരോഗതി വീണ്ടും തുടങ്ങുക</button></div>
-</main>
-<script>
-const forms=[
- {prefix:"أ",word:"أَشْرَبُ",head:"أَ",meaning:"ഞാൻ കുടിക്കുന്നു",color:"#944259",tint:"#f8e7ed"},
- {prefix:"ت",word:"تَشْرَبُ",head:"تَ",meaning:"നീ കുടിക്കുന്നു / അവൾ കുടിക്കുന്നു",color:"#287568",tint:"#e0f3ec"},
- {prefix:"ي",word:"يَشْرَبُ",head:"يَ",meaning:"അവൻ കുടിക്കുന്നു",color:"#345caa",tint:"#e6edff"},
- {prefix:"ن",word:"نَشْرَبُ",head:"نَ",meaning:"ഞങ്ങൾ കുടിക്കുന്നു",color:"#9c5b14",tint:"#fff0d9"}
-];
-const questions=[
- {word:"أَشْرَبُ",q:"ഈ വാക്കിന്റെ അർത്ഥം ഏത്?",opts:["അവൻ കുടിക്കുന്നു","ഞാൻ കുടിക്കുന്നു","ഞങ്ങൾ കുടിക്കുന്നു"],correct:1},
- {word:"يَشْرَبُ",q:"ഈ വാക്കിന്റെ അർത്ഥം ഏത്?",opts:["അവൻ കുടിക്കുന്നു","നീ കുടിക്കുന്നു","ഞാൻ കുടിക്കുന്നു"],correct:0},
- {word:"",q:"ഞങ്ങൾ കുടിക്കുന്നു എന്നതിന് ഏത് വാക്ക്?",opts:["أَشْرَبُ","تَشْرَبُ","نَشْرَبُ"],correct:2},
- {word:"تَشْرَبُ",q:"ഈ രൂപത്തിന് യോജിക്കുന്ന അർത്ഥം ഏത്?",opts:["അവൻ കുടിക്കുന്നു","നീ കുടിക്കുന്നു / അവൾ കുടിക്കുന്നു","ഞങ്ങൾ കുടിക്കുന്നു"],correct:1},
- {word:"",q:"അവൻ കുടിക്കുന്നു എന്ന രൂപത്തിന്റെ ആദ്യ അക്ഷരം ഏത്?",opts:["ن","أ","ي"],correct:2}
-];
-const $=id=>document.getElementById(id);
-const key="arabicStepsLesson1";
-let state={seen:[],stage:"learn",index:0,score:0,answered:false};
-let selected=0;
-try{const saved=JSON.parse(localStorage.getItem(key));if(saved && Array.isArray(saved.seen) && ["learn","quiz","result"].includes(saved.stage) && Number.isInteger(saved.index)&&saved.index>=0&&saved.index<questions.length&&Number.isInteger(saved.score)&&saved.score>=0&&saved.score<=questions.length&&typeof saved.answered==="boolean"){state=saved;selected=Number.isInteger(saved.selected)&&saved.selected>=0&&saved.selected<4?saved.selected:0;}}catch(e){}
-function save(){try{localStorage.setItem(key,JSON.stringify({...state,selected}));}catch(e){}}
-function progress(){
- const value=state.stage==="result"?100:Math.round((state.seen.length/4*40)+(state.stage==="quiz"?(state.index+(state.answered?1:0))/questions.length*60:0));
- $("fill").style.width=value+"%";$("percent").textContent=value+"%";document.querySelector('[role=progressbar]').setAttribute("aria-valuenow",value);
-}
-function show(stage){state.stage=stage;["learn","quiz","result"].forEach(id=>$(id).classList.toggle("hide",id!==stage));progress();save();}
-function selectForm(i){
- selected=i;if(!state.seen.includes(i))state.seen.push(i);
- const f=forms[i];$("word").replaceChildren();
- const h=document.createElement("span");h.className="prefix";h.style.color=f.color;h.textContent=f.head;
- $("word").append(h,document.createTextNode(f.word.slice(f.head.length)));
- $("meaning").textContent=f.meaning;
- [...$("choices").children].forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
- $("explore").textContent=state.seen.length+" / 4 രൂപങ്ങൾ";progress();save();
-}
-forms.forEach((f,i)=>{const b=document.createElement("button");b.className="choice";b.textContent=f.prefix;b.lang="ar";b.style.setProperty("--accent",f.color);b.style.setProperty("--tint",f.tint);b.setAttribute("aria-label","Arabic letter "+f.prefix);b.onclick=()=>selectForm(i);$("choices").append(b);});
-$("listen").onclick=()=>{
- if(!("speechSynthesis" in window)){ $("listen").textContent="ഓഡിയോ ലഭ്യമല്ല";return;}
- speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(forms[selected].word);u.lang="ar";u.rate=.75;
- const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith("ar"));if(voice)u.voice=voice;
- u.onerror=()=>{$("listen").textContent="ഓഡിയോ ലഭ്യമല്ല";};speechSynthesis.speak(u);
-};
-function renderQuiz(){
- const q=questions[state.index];$("qcount").textContent=(state.index+1)+" / "+questions.length;$("question").textContent=q.q;
- $("quizword").textContent=q.word;$("quizword").classList.toggle("hide",!q.word);
- $("answers").replaceChildren();$("feedback").textContent="";$("next").classList.add("hide");
- q.opts.forEach((opt,i)=>{let b=document.createElement("button");b.className="answer";b.textContent=opt;b.onclick=()=>answer(i);$("answers").append(b);});
- if(state.answered){const chosen=state.choice;mark(chosen);}
-}
-function mark(i){
- const q=questions[state.index];[...$("answers").children].forEach((b,j)=>{b.disabled=true;if(j===q.correct)b.classList.add("correct");else if(j===i)b.classList.add("wrong");});
- $("feedback").textContent=i===q.correct?"ശരി! ✓":"ശരിയായ ഉത്തരം: "+q.opts[q.correct];$("next").textContent=state.index===questions.length-1?"ഫലം കാണാം":"അടുത്തത് →";$("next").classList.remove("hide");
-}
-function answer(i){if(state.answered)return;state.answered=true;state.choice=i;if(i===questions[state.index].correct)state.score++;mark(i);progress();save();}
-$("start").onclick=()=>{state.index=0;state.score=0;state.answered=false;show("quiz");renderQuiz();};
-$("next").onclick=()=>{if(!state.answered)return;if(state.index===questions.length-1){show("result");$("score").textContent=state.score+" / "+questions.length+" ശരിയായ ഉത്തരങ്ങൾ";}else{state.index++;state.answered=false;renderQuiz();progress();save();}};
-$("again").onclick=reset;$("reset").onclick=reset;
-function reset(){state={seen:[],stage:"learn",index:0,score:0,answered:false};show("learn");selectForm(0);}
-if(state.stage==="learn"){show("learn");selectForm(selected);}else if(state.stage==="quiz"){show("quiz");renderQuiz();}else{show("result");$("score").textContent=state.score+" / "+questions.length+" ശരിയായ ഉത്തരങ്ങൾ";}
-// PWA installation and offline caching
-let installPrompt=null;
-const installButton=$("install");
-const standalone=()=>window.matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
-if(standalone())installButton.classList.add("hide");
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;});
-installButton.onclick=async()=>{
- if(installPrompt){await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;}
- else $("installHelp").classList.toggle("hide");
-};
-window.addEventListener("appinstalled",()=>{installButton.classList.add("hide");$("installHelp").classList.add("hide");});
-function connectionStatus(){$("connection").textContent=navigator.onLine?"● Online":"● Offline";}
-window.addEventListener("online",connectionStatus);window.addEventListener("offline",connectionStatus);connectionStatus();
-if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")){
- navigator.serviceWorker.register("./sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{$("connection").title="Offline files cached";}).catch(()=>{$("connection").textContent="Offline setup unavailable";});
-}else{$("connection").textContent="Preview · HTTPS needed for install"; }
-</script>
+</div>
+<noscript>This app needs JavaScript enabled.</noscript>
 </body>
 </html>
