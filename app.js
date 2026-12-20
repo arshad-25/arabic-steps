@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const navItems=[["home","⌂","Home"],["course","▤","Lessons"],["groups","♧","Groups"],["teacher","▥","Teacher"],["account","◉","Account"]];
+const navItems=[["home","⌂","Home"],["course","▤","Lessons"],["progress","▥","Progress"],["groups","♧","My Class"],["account","◉","Account"]];
+let role="student", adminUsers=[];
 const sampleMembers=[["Amina",4],["Yusuf",3],["Maryam",2],["Ibrahim",1]];
 const guestKey="arabicStepsV2Guest";
 const key=()=>Cloud.user?"arabicStepsV2User:"+Cloud.user.id:guestKey;
@@ -22,8 +23,11 @@ function persist(id){
   syncChain=syncChain.then(async()=>{if(Cloud.user?.id===userId)await Cloud.putProgress(id,snapshot)}).catch(()=>notice("Saved on this device. Cloud sync failed; try Sync progress in Account.",true));
  }
 }
-function go(page){view=page;active=null;render();window.scrollTo(0,0);
+function go(page){
+ if((page==="teacher"&&(!Cloud.user||!["teacher","admin"].includes(role)))||(page==="admin"&&(!Cloud.user||role!=="admin")))page="home";
+ view=page;active=null;render();window.scrollTo(0,0);
  if((page==="groups"||page==="teacher")&&Cloud.user)loadGroups();
+ if(page==="admin"&&role==="admin")loadAdmin();
 }
 function startLesson(id,repeat=false){
  if(!lesson(id))return;
@@ -33,8 +37,11 @@ function startLesson(id,repeat=false){
  active=id;view="study";render();window.scrollTo(0,0);
 }
 function nav(){
- $("nav").innerHTML=navItems.map(([id,icon,label])=>`<button class="navbtn ${(view===id||(view==="study"&&id==="course"))?"active":""}" data-action="nav" data-id="${id}"><span class="navicon" aria-hidden="true">${icon}</span>${label}</button>`).join("");
- $("top-label").textContent=({home:"Learning dashboard",course:"Course library",study:"Interactive lesson",groups:"Learning groups",teacher:"Teacher dashboard",account:"Your account"})[view];
+ const items=[...navItems];
+ if(["teacher","admin"].includes(role)&&Cloud.user)items.splice(4,0,["teacher","🎓","Teacher"]);
+ if(role==="admin"&&Cloud.user)items.splice(items.length-1,0,["admin","⚙","Admin"]);
+ $("nav").innerHTML=items.map(([id,icon,label])=>`<button class="navbtn ${(view===id||(view==="study"&&id==="course"))?"active":""}" data-action="nav" data-id="${id}"><span class="navicon" aria-hidden="true">${icon}</span>${label}</button>`).join("");
+ $("top-label").textContent=({home:"Learning dashboard",course:"Course library",study:"Interactive lesson",groups:"My Class",teacher:"Teacher dashboard",account:"Your account",progress:"My Progress",admin:"Administration"})[view];
 }
 function tile(l,i){const r=record(l.id);return `<article class="lesson-tile">
  <div class="row"><span class="eyebrow">Lesson ${String(i+1).padStart(2,"0")}</span><span class="badge ${r.complete?"":"gold"}">${r.complete?"Completed":r.updatedAt?"In progress":"New"}</span></div>
@@ -84,27 +91,29 @@ function study(){
  <div class="bar"><i style="width:${progress}%"></i></div><h1 style="margin-top:16px">${l.title}</h1>
  <section class="study-card">${content}</section></div>`;
 }
-function demoGroup(teacher){const own=count();return `<div class="panel"><div class="row"><h2>Sample class</h2><span class="badge gold">Demo data</span></div>
- <p class="muted small">Example group preview. These are fictional students.</p>
- ${sampleMembers.map(([name,n])=>member(name,n)).join("")}${member("This device",own)}
- ${teacher?`<div class="divider"></div><p class="small muted">Teacher view shows class completion. Real groups require cloud setup.</p>`:""}</div>`;}
 function member(name,n){return `<div class="member"><div class="row"><strong>${esc(name)}</strong><span class="small muted">${n}/${LESSONS.length} lessons</span></div><div class="bar"><i style="width:${Math.min(100,100*n/LESSONS.length)}%"></i></div></div>`;}
+function progressView(){return `<div class="eyebrow">Personal learning</div><h1>My Progress</h1>${stats()}
+ <div class="panel"><h2>Lesson history</h2>${LESSONS.map(l=>{const r=record(l.id);return `<div class="member"><div class="row"><strong>${l.title}</strong><span class="badge ${r.complete?"":"gold"}">${r.complete?"Completed":r.updatedAt?"In progress":"Not started"}</span></div><div class="row"><span class="small muted">${r.complete?"Best quiz score "+r.best+"/"+l.quiz.length:""}</span><button class="linkbtn" data-action="open" data-id="${l.id}">${r.complete?"Review":"Open"} →</button></div></div>`;}).join("")}</div>`;}
 function groupView(teacher){
- const heading=teacher?"Teacher dashboard":"Learning groups";
- if(!Cloud.enabled||!Cloud.user)return `<div class="eyebrow">Classroom</div><h1>${heading}</h1><p class="muted">Preview how a class can track progress together.</p>
- ${demoGroup(teacher)}<div class="panel"><h3>Connect your class</h3><p class="muted small">${Cloud.enabled?"Sign in to create or join a real group.":"Set up Supabase to enable real accounts, joining codes and shared progress."}</p>
- <button class="secondary" data-action="nav" data-id="account">Account settings →</button></div>`;
- const list=groups.filter(g=>!teacher||g.owner);
- return `<div class="eyebrow">Classroom</div><h1>${heading}</h1><p class="muted">${teacher?"Create a class and review enrolled students.":"Join a class with the code from your teacher."}</p>
+ const title=teacher?"Teacher Dashboard":"My Class";
+ if(!Cloud.user)return `<div class="eyebrow">Classroom</div><h1>${title}</h1><div class="panel"><p>Sign in to request a class and see shared class progress.</p><button class="primary" data-action="nav" data-id="account">Go to account</button></div>`;
+ const list=groups.filter(g=>teacher?g.manage:g.status==="member"||g.status==="pending");
+ return `<div class="eyebrow">Classroom</div><h1>${title}</h1>
+ <p class="muted">${teacher?"Create classes and approve student requests.":"Enter the class name given by your teacher."}</p>
  <div class="grid">
- ${teacher?`<form class="panel" data-form="create-group"><h3>Create a class</h3><label class="field">Class name<input name="name" required maxlength="80" placeholder="Arabic Batch 1"></label><button class="primary">Create class</button></form>`:
- `<form class="panel" data-form="join-group"><h3>Join a class</h3><label class="field">Join code<input name="code" required maxlength="20" placeholder="Enter code"></label><button class="primary">Join class</button></form>`}
- <div class="panel"><h3>Your classes</h3>${groupLoading?'<p>Loading…</p>':list.length?list.map(g=>`<button class="answer" data-action="group-open" data-id="${esc(g.id)}">${esc(g.name)} ${g.owner?"· Teacher":""} →</button>`).join(""):'<p class="muted small">No classes yet.</p>'}</div></div>
- ${dashboard&&list.some(g=>g.id===selectedGroup)?`<section class="panel"><div class="row"><h2>${esc(dashboard.name)}</h2><button class="outline" data-action="group-refresh">Refresh</button></div>
- ${dashboard.join_code?`<p>Join code <span class="code">${esc(dashboard.join_code)}</span></p>`:""}
- ${(dashboard.members||[]).map(m=>member(m.name,m.completed)).join("")||'<p class="muted">No shared progress yet.</p>'}</section>`:""}
- <p class="small muted">Students see only members who choose to share. Class creators can view their class members’ completion totals.</p>`;
+ ${teacher?`<form class="panel" data-form="create-group"><h3>Create a class</h3><label class="field">Class name<input name="name" required maxlength="80" placeholder="Arabic Batch 1"></label><p class="small muted">Choose a unique name students can type.</p><button class="primary">Create class</button></form>`:
+ `<form class="panel" data-form="join-group"><h3>Request to join</h3><label class="field">Class name<input name="name" required maxlength="80" placeholder="Arabic Batch 1"></label><button class="primary">Send request</button></form>`}
+ <div class="panel"><h3>${teacher?"Classes you manage":"Your classes"}</h3>${groupLoading?"<p>Loading…</p>":list.length?list.map(g=>g.status==="pending"?`<div class="member">${esc(g.name)} <span class="badge gold">Awaiting approval</span></div>`:`<button class="answer" data-action="group-open" data-id="${esc(g.id)}">${esc(g.name)} →</button>`).join(""):"<p class='muted small'>No classes yet.</p>"}</div></div>
+ ${dashboard&&list.some(g=>g.id===selectedGroup&&g.status!=="pending")?`<section class="panel"><div class="row"><h2>${esc(dashboard.name)}</h2><button class="outline" data-action="group-refresh">Refresh</button></div>
+ ${teacher&&dashboard.manage?`<h3>Join requests</h3>${dashboard.pending.length?dashboard.pending.map(p=>`<div class="member"><strong>${esc(p.name)}</strong><div class="small muted">${esc(p.email||"")}</div><div class="actions"><button class="secondary" data-action="decide" data-id="${esc(p.id)}" data-approve="true">Approve</button><button class="outline" data-action="decide" data-id="${esc(p.id)}" data-approve="false">Decline</button></div></div>`).join(""):"<p class='muted small'>No pending requests.</p>"}<div class="divider"></div>`:""}
+ <h3>Class progress</h3>${(dashboard.members||[]).map(m=>member(m.name,m.completed)).join("")||"<p>No shared progress yet.</p>"}</section>`:""}
+ <p class="small muted">Students choose whether classmates can see their completion count. Teachers can see their class members’ counts.</p>`;
 }
+function adminView(){return `<div class="eyebrow">Administration</div><h1>Manage teachers</h1><p class="muted">Approve accounts as teachers. Teachers can create and manage their classes.</p>
+ <div class="panel"><button class="outline" data-action="admin-refresh">Refresh accounts</button><div class="divider"></div>
+ ${adminUsers.length?adminUsers.map(u=>`<div class="member"><div class="row"><div><strong>${esc(u.name||u.email)}</strong><div class="small muted">${esc(u.email)} · ${esc(u.role)}</div></div>
+ ${u.role==="admin"?"":`<button class="secondary" data-action="set-role" data-id="${esc(u.id)}" data-teacher="${u.role!=="teacher"}">${u.role==="teacher"?"Remove teacher":"Approve teacher"}</button>`}</div></div>`).join(""):"<p class='muted'>No accounts loaded.</p>"}</div>`;}
+async function loadAdmin(){try{adminUsers=await Cloud.rpc("arabic_admin_users")||[];if(view==="admin")render();}catch(e){notice(e.message,true)}}
 function legacy(){try{const r=JSON.parse(localStorage.getItem("arabicStepsLesson1"));return r&&Array.isArray(r.seen)?r:null}catch(e){return null}}
 function account(){
  if(!Cloud.enabled)return `<div class="eyebrow">Account</div><h1>Local demo mode</h1><div class="panel">
@@ -123,10 +132,10 @@ function account(){
  <div class="actions"><button class="primary" name="mode" value="signin">Sign in</button><button class="secondary" name="mode" value="signup">Create account</button></div></form>
  <form class="panel" data-form="recover"><h3>Forgot your password?</h3><label class="field">Email<input type="email" name="email" required></label><button class="secondary">Send reset link</button></form>`;
 }
-function render(){nav();$("main").innerHTML=({home,course,study,groups:()=>groupView(false),teacher:()=>groupView(true),account}[view])();}
+function render(){nav();$("main").innerHTML=({home,course,study,groups:()=>groupView(false),teacher:()=>groupView(true),account,progress:progressView,admin:adminView}[view])();}
 async function loadGroups(){
  groupLoading=true;render();
- try{groups=await Cloud.rpc("arabic_my_groups")||[];}catch(e){notice(e.message,true)}
+ try{groups=await Cloud.rpc("arabic_my_classes")||[];}catch(e){notice(e.message,true)}
  finally{groupLoading=false;if(view==="groups"||view==="teacher")render();}
 }
 async function openGroup(id){
@@ -145,6 +154,7 @@ function mergeRecords(local,remote){
 }
 async function loadCloud(){
  if(!Cloud.user)return;
+ role=await Cloud.rpc("arabic_role")||"student";
  const p=await Cloud.getProfile();
  profile=p?{name:p.display_name,share:p.share_progress}:{name:Cloud.user.email?.split("@")[0]||"Student",share:false};
  if(!p)await Cloud.profile(profile.name,false);
@@ -160,7 +170,7 @@ async function syncAll(){
  for(const [id,r] of Object.entries(records))if(lesson(id))await Cloud.putProgress(id,r);
 }
 async function afterAuth(){
- records=read(key(),{});profile={name:"",share:false};groups=[];dashboard=null;selectedGroup="";
+ records=read(key(),{});role="student";profile={name:"",share:false};groups=[];dashboard=null;selectedGroup="";
  try{await loadCloud();await syncAll();notice("Signed in. Progress synced.");go("home");}
  catch(e){notice("Signed in. Cloud setup or sync failed: "+e.message,true);render();}
 }
@@ -179,12 +189,19 @@ document.addEventListener("click",async e=>{
   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.text);u.lang="ar";u.rate=.8;
   u.onerror=()=>notice("Arabic voice unavailable. Check device speech settings.",true);speechSynthesis.speak(u);return;
  }
+ if(a==="admin-refresh"){await loadAdmin();return;}
+ if(a==="set-role"&&role==="admin"){
+  try{await Cloud.rpc("arabic_set_teacher",{p_user:id,p_teacher:b.dataset.teacher==="true"});await loadAdmin();notice("Role updated.");}catch(e){notice(e.message,true)}return;
+ }
+ if(a==="decide"){
+  try{await Cloud.rpc("arabic_decide_request",{p_group:selectedGroup,p_user:id,p_approve:b.dataset.approve==="true"});await openGroup(selectedGroup);notice("Request updated.");}catch(e){notice(e.message,true)}return;
+ }
  if(a==="group-open"){await openGroup(id);return;}
  if(a==="group-refresh"){await openGroup(selectedGroup);return;}
  if(a==="logout"){
   try{await syncAll();}catch(e){notice("Cloud sync failed. Your device copy is retained.",true)}
   try{await Cloud.signOut();}catch(e){notice("Signed out locally.",true)}
-  records=read(guestKey,{});profile={name:"",share:false};groups=[];dashboard=null;go("home");return;
+  records=read(guestKey,{});role="student";adminUsers=[];profile={name:"",share:false};groups=[];dashboard=null;go("home");return;
  }
  if(a==="legacy"){
   const old=legacy();if(!old)return;
@@ -232,8 +249,8 @@ document.addEventListener("submit",async e=>{
    const name=String(data.get("name")).trim();if(!name)throw new Error("Enter a class name.");
    const id=await Cloud.rpc("arabic_create_group",{p_name:name});await loadGroups();await openGroup(id);notice("Class created.");
   }else if(type==="join-group"){
-   const id=await Cloud.rpc("arabic_join_group",{p_code:String(data.get("code")).trim().toUpperCase()});
-   await loadGroups();await openGroup(id);notice("Joined class.");
+   const status=await Cloud.rpc("arabic_request_class",{p_name:String(data.get("name")).trim()});
+   await loadGroups();notice(status==="member"?"You are already in this class.":"Request sent. Your teacher can approve it.");
   }
  }catch(err){notice(err.message,true)}
  finally{buttons.forEach(b=>b.disabled=false)}
