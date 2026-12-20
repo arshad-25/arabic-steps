@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#453b20">
+<meta name="theme-color" content="#173e82">
 <title>Arabic Steps · Ayaath Learning</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./styles.css?v=6">
+<link rel="stylesheet" href="./styles.css?v=8">
 <script defer src="./config.js"></script>
 <script defer src="./lessons.js"></script>
 <script defer src="./cloud.js"></script>
-<script defer src="./app.js"></script>
+<script defer src="./app.js?v=8"></script>
 <style>
 #launch-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;
- background:#f8f5e9;animation:ayaath-launch 1.8s ease-in-out both}
+ background:#f2f5fb;animation:ayaath-launch 1.8s ease-in-out both}
 #launch-screen img{display:block;width:auto;height:min(55vh,420px);max-width:65vw;object-fit:contain}
 @keyframes ayaath-launch{0%,58%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#launch-screen{display:none;animation:none}}
 </style>
 </head>
 <body>
-<div id="launch-screen" aria-hidden="true"><img src="./ayaath-gold.svg?v=6" alt=""></div>
+<div id="launch-screen" aria-hidden="true"><img src="./ayaath-gold.svg?v=8" alt=""></div>
 <div class="shell">
 <aside class="sidebar">
- <div class="brand"><span class="logo" lang="ar">ع</span><div><strong>Arabic Steps</strong><small>Ayaath QHLC</small></div></div>
+ <div class="brand"><span class="logo"><img src="./ayaath-gold.svg?v=8" alt="Ayaath logo"></span><div><strong>Arabic Steps</strong><small>Ayaath QHLC</small></div></div>
  <nav id="nav" aria-label="Main navigation"></nav>
  <div class="side-note">Qur’anic Arabic<br><small>Malayalam learning course</small></div>
 </aside>
@@ -34,6 +34,7 @@
 <main id="main" tabindex="-1"></main>
 </div>
 </div>
+<nav id="mobile-nav" aria-label="Mobile navigation"></nav>
 <noscript>This app needs JavaScript enabled.</noscript>
 </body>
 </html>

@@ -36,11 +36,25 @@ function startLesson(id,repeat=false){
  else if(!records[id]){records[id]=blank();persist(id);}
  active=id;view="study";render();window.scrollTo(0,0);
 }
+const icons={
+ home:'<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',
+ course:'<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>',
+ groups:'<circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 7 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 4 5"/>',
+ account:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ progress:'<path d="M4 20V12M10 20V7M16 20V3M22 20H2"/>',
+ teacher:'<path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/>',
+ admin:'<path d="M12 2 3 6v6c0 5 4 8 9 10 5-2 9-5 9-10V6zM8 12l3 3 5-6"/>'
+};
+function navButton(id,label){
+ const activePage=view===id||(view==="study"&&id==="course");
+ return `<button class="navbtn ${activePage?"active":""}" data-action="nav" data-id="${id}" ${activePage?'aria-current="page"':""}><svg class="navsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[id]}</svg><span>${label}</span></button>`;
+}
 function nav(){
- const items=[...navItems];
- if(["teacher","admin"].includes(role)&&Cloud.user)items.splice(4,0,["teacher","🎓","Teacher"]);
- if(role==="admin"&&Cloud.user)items.splice(items.length-1,0,["admin","⚙","Admin"]);
- $("nav").innerHTML=items.map(([id,icon,label])=>`<button class="navbtn ${(view===id||(view==="study"&&id==="course"))?"active":""}" data-action="nav" data-id="${id}"><span class="navicon" aria-hidden="true">${icon}</span>${label}</button>`).join("");
+ const items=navItems.map(([id,icon,label])=>[id,label]);
+ if(["teacher","admin"].includes(role)&&Cloud.user)items.splice(items.length-1,0,["teacher","Teacher"]);
+ if(role==="admin"&&Cloud.user)items.splice(items.length-1,0,["admin","Admin"]);
+ $("nav").innerHTML=items.map(([id,label])=>navButton(id,label)).join("");
+ $("mobile-nav").innerHTML=[["home","Home"],["course","Lessons"],["groups","My Class"],["account","Account"]].map(([id,label])=>navButton(id,label)).join("");
  $("top-label").textContent=({home:"Learning dashboard",course:"Course library",study:"Interactive lesson",groups:"My Class",teacher:"Teacher dashboard",account:"Your account",progress:"My Progress",admin:"Administration"})[view];
 }
 function tile(l,i){const r=record(l.id);return `<article class="lesson-tile">
@@ -53,10 +67,10 @@ function stats(){return `<div class="stats"><div class="stat"><b>${count()}/${LE
 function home(){const l=nextLesson();return `<div class="eyebrow">Ayaath QHLC · Learning space</div><h1>Welcome ${esc(profile.name||"to Arabic Steps")}</h1>
  <p class="muted">Your Qur’anic Arabic course, one lesson at a time.</p>
  <section class="hero"><div class="eyebrow">${count()===LESSONS.length?"Review your course":"Continue learning"}</div>
- <h2>${l.title}</h2><div class="arabic tile-ar" style="color:#dcebcf" lang="ar" dir="rtl">${l.ar}</div>
+ <h2>${l.title}</h2><div class="arabic tile-ar"  lang="ar" dir="rtl">${l.ar}</div>
  <div class="row small muted"><span>Course progress</span><span>${pct()}%</span></div><div class="bar"><i style="width:${pct()}%"></i></div>
  <div class="actions"><button class="primary" data-action="open" data-id="${l.id}">${record(l.id).updatedAt?"Continue lesson":"Start lesson"} →</button></div></section>
- ${stats()}<div class="row"><h2>Course lessons</h2><button class="linkbtn" data-action="nav" data-id="course">View all</button></div>
+ ${stats()}<div class="row progress-link"><button class="secondary" data-action="nav" data-id="progress">View my progress →</button></div><div class="row"><h2>Course lessons</h2><button class="linkbtn" data-action="nav" data-id="course">View all</button></div>
  <div class="grid">${LESSONS.slice(0,3).map(tile).join("")}</div>
  ${legacy()&&!record("present").complete?`<div class="panel"><p>Previous single-lesson progress was found on this device.</p><button class="secondary" data-action="legacy">Import previous lesson</button></div>`:""}
  ${!Cloud.user?`<p class="small muted" style="margin-top:18px">Demo mode · Progress is saved on this device. ${Cloud.enabled?"Sign in under Account to sync.":"Cloud accounts can be enabled with Supabase."}</p>`:""}`;}
@@ -73,7 +87,7 @@ function study(){
  let content="";
  if(!quiz){
   const c=l.cards[r.step]||l.cards[0], head=c[3];
-  const word=head&&c[0].startsWith(head)?`<span style="color:#a24a64">${head}</span>${c[0].slice(head.length)}`:c[0];
+  const word=head&&c[0].startsWith(head)?`<span style="color:#a34e72">${head}</span>${c[0].slice(head.length)}`:c[0];
   content=`<div class="eyebrow">Explore the cards</div><div class="big-ar arabic" lang="ar" dir="rtl">${word}</div>
    <div class="meaning" lang="ml">${c[1]}</div><p class="hint" lang="ml">${c[2]}</p>
    <div class="chips">${l.cards.map((c,i)=>`<button class="chip ${i===r.step?"selected":""}" data-action="card" data-index="${i}" aria-pressed="${i===r.step}"><span class="arabic" lang="ar">${c[3]?c[3]:i+1}</span></button>`).join("")}</div>
@@ -119,7 +133,9 @@ function account(){
  <h3>Progress on this device</h3><p>Your lessons and quiz results are saved in this browser. Shared accounts and real groups require Supabase configuration.</p>
  <p class="small muted">See README.txt and SETUP.sql in the project package.</p></div>`;
  if(Cloud.recovering)return `<h1>Set a new password</h1><form class="panel" data-form="password"><label class="field">New password<input type="password" name="password" minlength="8" autocomplete="new-password" required></label><button class="primary">Save password</button></form>`;
- if(Cloud.user)return `<div class="eyebrow">Account</div><h1>Your profile</h1><div class="panel"><p class="muted">${esc(Cloud.user.email)}</p>
+ if(Cloud.user)return `<div class="eyebrow">Account</div><h1>Your profile</h1>
+ ${["teacher","admin"].includes(role)?`<section class="panel role-links"><h3>Dashboards</h3><button class="secondary" data-action="nav" data-id="teacher">Teacher dashboard →</button> ${role==="admin"?'<button class="secondary" data-action="nav" data-id="admin">Admin dashboard →</button>':""}</section>`:""}
+ <div class="panel"><p class="muted">${esc(Cloud.user.email)}</p>
  <form data-form="profile"><label class="field">Display name<input name="name" value="${esc(profile.name)}" maxlength="60" required></label>
  <label class="field"><input type="checkbox" name="share" ${profile.share?"checked":""}> Share my completion count with classmates</label>
  <button class="primary">Save profile</button></form><div class="divider"></div>
