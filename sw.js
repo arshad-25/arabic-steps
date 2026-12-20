@@ -1,5 +1,5 @@
 const PREFIX="arabic-steps-v2:"+self.registration.scope;
-const CACHE=PREFIX+":1";
+const CACHE=PREFIX+":2";
 const FILES=["./index.html","./styles.css","./config.js","./lessons.js","./cloud.js","./app.js",
  "./manifest.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png",
  "./NotoNaskhArabic-Regular.ttf","./NotoNaskhArabic-Bold.ttf",
