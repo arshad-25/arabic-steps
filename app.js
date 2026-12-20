@@ -74,18 +74,22 @@ function home(){const l=nextLesson();return `<div class="eyebrow">Ayaath QHLC ·
  <div class="grid">${LESSONS.slice(0,3).map(tile).join("")}</div>
  ${legacy()&&!record("present").complete?`<div class="panel"><p>Previous single-lesson progress was found on this device.</p><button class="secondary" data-action="legacy">Import previous lesson</button></div>`:""}
  ${!Cloud.user?`<p class="small muted" style="margin-top:18px">Demo mode · Progress is saved on this device. ${Cloud.enabled?"Sign in under Account to sync.":"Cloud accounts can be enabled with Supabase."}</p>`:""}`;}
-function course(){return `<div class="eyebrow">Course library</div><h1>Qur’anic Arabic basics</h1><p class="muted">Explore all six sample lessons in any order.</p><div class="grid">${LESSONS.map(tile).join("")}</div>`;}
+function course(){return `<div class="eyebrow">Course library</div><h1>Qur’anic Arabic basics</h1><p class="muted">Explore the Quranic vocabulary lesson and the earlier practice lessons.</p><div class="grid">${LESSONS.map(tile).join("")}</div>`;}
 function ar(word){return /[\u0600-\u06ff]/.test(word)?'arabic':"";}
 function study(){
  const l=lesson(active);if(!l)return course();const r=record(l.id);
  if(r.stage==="result")return `<div class="study center"><section class="study-card"><div class="eyebrow">Lesson complete</div><h1>Well done!</h1><p>${l.title}</p>
  <div class="big-ar arabic" lang="ar">أَحْسَنْتَ</div><h2>${r.imported?r.best:r.answers.filter((a,i)=>a===l.quiz[i]?.[3]).length} / ${l.quiz.length} correct</h2>
- <p class="muted">Best score ${r.best} / ${l.quiz.length}</p><div class="actions" style="justify-content:center">
+ <p class="muted">Best score ${r.best} / ${l.quiz.length}</p>
+ ${l.id==="quran-vocab-1"?`<div class="ayah-box" lang="ml"><h2>മികവുറ്റ തുടക്കം!</h2><p>8 ഖുർആൻ പദങ്ങൾ പരിചയപ്പെട്ടു.</p><p class="small muted">പദരൂപങ്ങളുടെ ഏകദേശ ആവർത്തന താരതമ്യം · 14.7%</p></div>`:""}
+ <div class="actions" style="justify-content:center">
  <button class="primary" data-action="nav" data-id="course">Course menu</button><button class="secondary" data-action="repeat" data-id="${l.id}">Try again</button></div></section></div>`;
  const quiz=r.stage==="quiz", pos=quiz?r.qi:r.step, total=quiz?l.quiz.length:l.cards.length;
  const progress=quiz?Math.round(100*(l.cards.length+r.qi+(r.answers[r.qi]!==undefined?1:0))/(l.cards.length+l.quiz.length)):Math.round(100*(r.seen.length)/(l.cards.length+l.quiz.length));
  let content="";
- if(!quiz){
+ if(!quiz && l.id==="quran-vocab-1"){
+  content=lesson1Content(r);
+ }else if(!quiz){
   const c=l.cards[r.step]||l.cards[0], head=c[3];
   const word=head&&c[0].startsWith(head)?`<span style="color:#a34e72">${head}</span>${c[0].slice(head.length)}`:c[0];
   content=`<div class="eyebrow">Explore the cards</div><div class="big-ar arabic" lang="ar" dir="rtl">${word}</div>
@@ -98,7 +102,7 @@ function study(){
   content=`<div class="eyebrow">Quiz question ${r.qi+1} of ${l.quiz.length}</div><h2 lang="ml" style="margin-top:12px">${q[1]}</h2>
   ${q[0]?`<div class="big-ar arabic" lang="ar">${q[0]}</div>`:""}
   ${q[2].map((a,i)=>`<button class="answer ${answered?(i===q[3]?"good":i===chosen?"bad":""):""} ${ar(a)}" ${answered?"disabled":""} data-action="answer" data-index="${i}">${esc(a)}</button>`).join("")}
-  ${answered?`<div class="feedback">${chosen===q[3]?"Correct ✓":"Correct answer · "+esc(q[2][q[3]])}</div><button class="primary" data-action="quiz-next">${r.qi===l.quiz.length-1?"See results":"Next question"} →</button>`:""}`;
+  ${answered?`<div class="feedback">${chosen===q[3]?"ശരി ✓":"ശരിയായ ഉത്തരം · "+esc(q[2][q[3]])}</div><button class="primary" data-action="quiz-next">${r.qi===l.quiz.length-1?"See results":"Next question"} →</button>`:""}`;
  }
  return `<div class="study"><button class="linkbtn" data-action="nav" data-id="course">← Course menu</button>
  <div class="row"><span class="eyebrow">${quiz?"Quiz":"Lesson"} · ${pos+1}/${total}</span><span class="small muted">${progress}% explored</span></div>
@@ -227,8 +231,14 @@ document.addEventListener("click",async e=>{
   records=mergeRecords(read(guestKey,{}),records);write(key(),records);
   try{await syncAll();notice("Guest progress imported.");render();}catch(e){notice("Imported locally. Cloud sync failed: "+e.message,true);render();}return;
  }
+ if(view==="study"&&active==="quran-vocab-1"&&a.startsWith("q1-")){
+  const r=record(active);
+  if(r.stage==="study"&&lesson1Action(a,i,r)){records[active]=r;persist(active);render();}
+  return;
+ }
  if(view!=="study")return;
  const l=lesson(active),r=record(active);if(!l)return;
+ if(a==="study-next"&&active==="quran-vocab-1"&&!lesson1Ready(r))return;
  if(a==="card"&&r.stage==="study"&&i>=0&&i<l.cards.length){r.step=i;if(!r.seen.includes(i))r.seen.push(i);}
  else if(a==="study-next"&&r.stage==="study"){
   if(!r.seen.includes(r.step))r.seen.push(r.step);

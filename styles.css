@@ -84,3 +84,17 @@ button:focus-visible,input:focus-visible{outline:3px solid #a97c2e;outline-offse
  .study-card{border-radius:20px}
 }
 @media(min-width:761px){#mobile-nav{display:none}}
+
+/* Quranic vocabulary lesson */
+.frequency-pill{display:flex;justify-content:center;align-items:center;gap:10px;margin:18px auto;padding:8px 14px;border-radius:20px;background:var(--mint);color:var(--dark);font-size:14px;width:fit-content}
+.ayah-box{background:#f3f6fc;border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0}
+.ayah-text{font-size:clamp(26px,6vw,42px);text-align:center;color:var(--dark);padding:8px 0;overflow-wrap:anywhere}
+.lesson1-actions{margin-top:22px;justify-content:flex-end}
+.lesson1-actions .outline{margin-right:auto}
+button:disabled{opacity:.72}
+.frequency-item{margin:12px 0}
+.frequency-item .arabic{font-size:24px}
+.coverage-ring{width:155px;height:155px;border-radius:50%;display:grid;place-items:center;margin:14px auto;background:conic-gradient(#3266b2 0 14.7%,#dfe8f5 14.7% 100%)}
+.coverage-ring strong{display:grid;place-items:center;width:131px;height:131px;border-radius:50%;background:white;color:var(--dark);font-size:27px}
+.match-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.match-grid .answer{text-align:center;min-height:50px;overflow-wrap:anywhere}

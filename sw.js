@@ -1,7 +1,7 @@
 const PREFIX="arabic-steps-v2:"+self.registration.scope;
-const CACHE=PREFIX+":8";
-const FILES=["./index.html","./styles.css?v=8","./config.js","./lessons.js","./cloud.js","./app.js?v=8",
- "./manifest.webmanifest","./ayaath-gold.svg?v=8","./icon-180.png","./icon-192.png","./icon-512.png",
+const CACHE=PREFIX+":9";
+const FILES=["./index.html","./styles.css?v=9","./config.js","./lessons.js","./quran-lesson-1.js?v=9","./cloud.js","./app.js?v=9",
+ "./manifest.webmanifest","./ayaath-gold.svg?v=9","./icon-180.png","./icon-192.png","./icon-512.png",
  "./NotoNaskhArabic-Regular.ttf","./NotoNaskhArabic-Bold.ttf",
  "./NotoSansMalayalam-Regular.ttf","./NotoSansMalayalam-Bold.ttf"];
 self.addEventListener("install",e=>e.waitUntil(
