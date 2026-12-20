@@ -1,10 +1,13 @@
 const PREFIX="arabic-steps-v2:"+self.registration.scope;
-const CACHE=PREFIX+":5";
-const FILES=["./index.html","./styles.css","./config.js","./lessons.js","./cloud.js","./app.js",
- "./manifest.webmanifest","./ayaath-gold.svg","./ayaath-gold.svg","./icon-180.png","./icon-192.png","./icon-512.png",
+const CACHE=PREFIX+":6";
+const FILES=["./index.html","./styles.css?v=6","./config.js","./lessons.js","./cloud.js","./app.js",
+ "./manifest.webmanifest","./ayaath-gold.svg?v=6","./icon-180.png","./icon-192.png","./icon-512.png",
  "./NotoNaskhArabic-Regular.ttf","./NotoNaskhArabic-Bold.ttf",
  "./NotoSansMalayalam-Regular.ttf","./NotoSansMalayalam-Bold.ttf"];
-self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+self.addEventListener("install",e=>e.waitUntil(
+ caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(new URL(f,self.registration.scope),{cache:"reload"}))))
+ .then(()=>self.skipWaiting())
+));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX+":")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{
  const u=new URL(e.request.url);
