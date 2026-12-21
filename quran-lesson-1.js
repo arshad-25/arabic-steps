@@ -35,7 +35,7 @@ const ARRANGE_1 = [
 ];
 function lesson1Ready(r){
  const a=r.activities||{};
- if(r.step===12)return (a.matched||[]).length===4;
+ if(r.step===12)return a.matchChecked===true || (a.matched||[]).length===4;
  if(r.step===13)return (a.arraysDone||0)===2;
  return true;
 }
@@ -72,11 +72,28 @@ function lesson1Content(r){
  <p class="small"><a href="https://corpus.quran.com/lemmas.jsp" target="_blank" rel="noopener">Quranic Arabic Corpus · frequency source</a></p>${next}`;
  if(step===11)return `<div class="eyebrow">Explore phrases</div><h2 lang="ml">പദങ്ങൾ ചേർത്ത് വായിക്കാം</h2>
  ${[["مِنْ رَبِّهِمْ","അവരുടെ രക്ഷിതാവിൽ നിന്ന്"],["مُحَمَّدٌ رَسُولُ اللَّهِ","മുഹമ്മദ് അല്ലാഹുവിന്റെ ദൂതനാണ്."],["ذَٰلِكَ الْكِتَابُ","ആ ഗ്രന്ഥം"]].map(([ar,ml])=>`<div class="ayah-box"><div class="ayah-text arabic" lang="ar" dir="rtl">${ar}</div><p lang="ml">${ml}</p></div>`).join("")}${next}`;
- if(step===12)return `<div class="eyebrow">Activity 1 / 2</div><h2 lang="ml">അർഥവുമായി ചേർക്കുക</h2>
- <p class="muted" lang="ml">ഒരു അറബി പദവും അതിന്റെ മലയാള അർഥവും തിരഞ്ഞെടുക്കുക.</p>
- <div class="match-grid"><div>${MATCH_LEFT_1.map(i=>`<button class="answer arabic ${a.left===i?"good":""}" lang="ar" dir="rtl" data-action="q1-left" data-index="${i}" ${(a.matched||[]).includes(i)?"disabled":""}>${QURAN_WORDS_1[i].ar}</button>`).join("")}</div>
- <div>${MATCH_RIGHT_1.map(i=>`<button class="answer ${(a.matched||[]).includes(i)?"good":""}" lang="ml" data-action="q1-right" data-index="${i}" ${(a.matched||[]).includes(i)?"disabled":""}>${QURAN_WORDS_1[i].ml}</button>`).join("")}</div></div>
- <p role="status" class="feedback" lang="ml">${esc(a.message||"")}</p>${next}`;
+ if(step===12){
+  const links=matchLinks1(a), checked=a.matchChecked||((a.matched||[]).length===4);
+  const choice=(i,side)=>{
+   const linked=side==="left"?Object.hasOwn(links,i):Object.values(links).includes(i);
+   const wrong=checked&&linked&&(side==="left"?links[i]!==i:links[i]!==i);
+   const selected=side==="left"&&a.left===i;
+   return `<button class="match-choice ${side} ${linked?"linked":""} ${wrong?"incorrect":""} ${selected?"chosen":""} ${checked?"validated":""}"
+     data-action="q1-${side}" data-index="${i}" aria-pressed="${selected||linked}" ${side==="right"?'lang="ml"':'lang="ar"'}>${side==="left"?QURAN_WORDS_1[i].ar:QURAN_WORDS_1[i].ml}</button>`;
+  };
+  return `<div class="match-activity"><div class="match-segments" aria-hidden="true">${Array.from({length:4},(_,i)=>`<i class="${i<Object.keys(links).length?"filled":""}"></i>`).join("")}</div>
+  <div class="eyebrow">Activity 1 / 2 · Matching</div><h2 lang="ml">അർഥവുമായി ചേർക്കുക</h2>
+  <p class="muted" lang="ml">ഒരു അറബി പദം തിരഞ്ഞെടുക്കുക. തുടർന്ന് അതിന്റെ മലയാള അർഥം തിരഞ്ഞെടുക്കുക.</p>
+  <div class="connection-board" id="connection-board">
+   <svg class="connection-lines" aria-hidden="true"></svg>
+   <div class="connection-column">${MATCH_LEFT_1.map(i=>choice(i,"left")).join("")}</div>
+   <div class="connection-column">${MATCH_RIGHT_1.map(i=>choice(i,"right")).join("")}</div>
+  </div>
+  <p role="status" class="feedback" lang="ml">${esc(a.message||"")}</p>
+  <div class="row"><button class="linkbtn" data-action="q1-clear">Clear lines</button>
+  <button class="primary match-submit" data-action="q1-submit" ${Object.keys(links).length===4?"":"disabled"}>Check matches</button></div>
+  </div>${next}`;
+ }
  if(step===13){
   const done=a.arraysDone||0, item=ARRANGE_1[done], picked=a.picked||[];
   return `<div class="eyebrow">Activity 2 / 2</div><h2 lang="ml">പദങ്ങൾ ക്രമത്തിൽ ചേർക്കുക</h2>
@@ -91,13 +108,22 @@ function lesson1Content(r){
 function lesson1Action(action,i,r){
  const a=r.activities??={};
  if(action==="q1-prev"){r.step=Math.max(0,r.step-1);return true;}
- if(action==="q1-left"&&r.step===12){
-  if(!(a.matched||[]).includes(i)&&MATCH_LEFT_1.includes(i)){a.left=i;a.message="";}return true;
- }
- if(action==="q1-right"&&r.step===12){
-  if(a.left===i){a.matched=[...new Set([...(a.matched||[]),i])];a.left=null;a.message="ശരി!";}
-  else a.message="വീണ്ടും ശ്രമിക്കൂ.";
-  return true;
+ if(action.startsWith("q1-")&&r.step===12){
+  const links=matchLinks1(a);
+  a.links=links;delete a.matched;
+  if(action==="q1-clear"){a.links={};a.left=null;a.matchChecked=false;a.message="";return true;}
+  if(action==="q1-left"&&MATCH_LEFT_1.includes(i)){
+   a.left=a.left===i?null:i;a.matchChecked=false;a.message="";return true;
+  }
+  if(action==="q1-right"&&MATCH_RIGHT_1.includes(i)){
+   if(a.left===null||a.left===undefined){a.message="ആദ്യം ഒരു അറബി പദം തിരഞ്ഞെടുക്കുക.";return true;}
+   for(const key of Object.keys(links))if(links[key]===i)delete links[key];
+   links[a.left]=i;a.left=null;a.matchChecked=false;a.message="";return true;
+  }
+  if(action==="q1-submit"&&Object.keys(links).length===4){
+   a.matchChecked=Object.entries(links).every(([k,v])=>Number(k)===v);
+   a.left=null;a.message=a.matchChecked?"എല്ലാം ശരിയാണ്!":"ചില ഉത്തരങ്ങൾ വീണ്ടും പരിശോധിക്കൂ.";return true;
+  }
  }
  if(action==="q1-reset"&&r.step===13){a.picked=[];a.message="";return true;}
  if(action==="q1-pick"&&r.step===13){
@@ -110,3 +136,29 @@ function lesson1Action(action,i,r){
  }
  return false;
 }
+
+// Preserve previously saved matches.
+function matchLinks1(a){
+ if(a.links)return {...a.links};
+ return Object.fromEntries((a.matched||[]).map(i=>[i,i]));
+}
+function drawMatchLines1(){
+ const board=document.getElementById("connection-board");if(!board)return;
+ const svg=board.querySelector("svg"),rect=board.getBoundingClientRect();
+ if(!rect.width||!rect.height)return;
+ const a=record("quran-vocab-1").activities||{},links=matchLinks1(a);
+ const checked=a.matchChecked||((a.matched||[]).length===4);
+ svg.setAttribute("viewBox",`0 0 ${rect.width} ${rect.height}`);
+ svg.innerHTML=Object.entries(links).map(([left,right])=>{
+  const l=board.querySelector(`[data-action="q1-left"][data-index="${Number(left)}"]`);
+  const b=board.querySelector(`[data-action="q1-right"][data-index="${Number(right)}"]`);
+  if(!l||!b)return "";
+  const x=l.getBoundingClientRect(),y=b.getBoundingClientRect();
+  const x1=x.right-rect.left,y1=x.top+x.height/2-rect.top;
+  const x2=y.left-rect.left,y2=y.top+y.height/2-rect.top;
+  const mid=(x1+x2)/2,color=checked&&Number(left)!==right?"#b34c4c":"#3266b2";
+  return `<path d="M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="5" fill="${color}"/><circle cx="${x2}" cy="${y2}" r="5" fill="${color}"/>`;
+ }).join("");
+}
+window.addEventListener("resize",()=>requestAnimationFrame(drawMatchLines1));
+if(document.fonts?.ready)document.fonts.ready.then(()=>requestAnimationFrame(drawMatchLines1));

@@ -151,7 +151,7 @@ function account(){
  <div class="actions"><button class="primary" name="mode" value="signin">Sign in</button><button class="secondary" name="mode" value="signup">Create account</button></div></form>
  <form class="panel" data-form="recover"><h3>Forgot your password?</h3><label class="field">Email<input type="email" name="email" required></label><button class="secondary">Send reset link</button></form>`;
 }
-function render(){nav();$("main").innerHTML=({home,course,study,groups:()=>groupView(false),teacher:()=>groupView(true),account,progress:progressView,admin:adminView}[view])();}
+function render(){nav();$("main").innerHTML=({home,course,study,groups:()=>groupView(false),teacher:()=>groupView(true),account,progress:progressView,admin:adminView}[view])();if(view==="study"&&active==="quran-vocab-1")requestAnimationFrame(drawMatchLines1);}
 async function loadGroups(){
  groupLoading=true;render();
  try{groups=await Cloud.rpc("arabic_my_classes")||[];}catch(e){notice(e.message,true)}
